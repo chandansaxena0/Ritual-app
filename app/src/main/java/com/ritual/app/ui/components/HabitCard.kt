@@ -141,59 +141,12 @@ fun HabitCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Left: Large animated plant stage emoji + floating sparkle
-            Box(
-                modifier = Modifier.size(64.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(58.dp)
-                        .background(
-                            color = if (isCompletedToday) RitualGreenSoft else RitualSurfaceSubtle,
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Animation 3: Crossfade on plant stage transitions
-                    Crossfade(
-                        targetState = plantStage.emoji,
-                        animationSpec = tween(durationMillis = 500),
-                        label = "plantStageCrossfade"
-                    ) { stageEmoji ->
-                        Text(
-                            text = stageEmoji,
-                            fontSize = 34.sp,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = plantScale
-                                scaleY = plantScale
-                            }
-                        )
-                    }
-                }
-
-                // Animation 2: Floating ✨ emoji upward + fade out
-                AnimatedVisibility(
-                    visible = showSparkle,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = (-6).dp),
-                    enter = fadeIn(animationSpec = tween(durationMillis = 150)) +
-                        slideInVertically(
-                            animationSpec = tween(durationMillis = 220),
-                            initialOffsetY = { it / 2 }
-                        ),
-                    exit = fadeOut(animationSpec = tween(durationMillis = 650)) +
-                        slideOutVertically(
-                            animationSpec = tween(durationMillis = 650),
-                            targetOffsetY = { -it }
-                        )
-                ) {
-                    Text(
-                        text = "✨",
-                        fontSize = 22.sp
-                    )
-                }
-            }
+            PlantStageBadge(
+                plantEmoji = plantStage.emoji,
+                isCompletedToday = isCompletedToday,
+                plantScale = plantScale,
+                showSparkle = showSparkle
+            )
 
             Spacer(modifier = Modifier.width(14.dp))
 
@@ -302,3 +255,66 @@ fun HabitCard(
         }
     }
 }
+
+@Composable
+private fun PlantStageBadge(
+    plantEmoji: String,
+    isCompletedToday: Boolean,
+    plantScale: Float,
+    showSparkle: Boolean
+) {
+    Box(
+        modifier = Modifier.size(64.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(58.dp)
+                .background(
+                    color = if (isCompletedToday) RitualGreenSoft else RitualSurfaceSubtle,
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            // Animation 3: Crossfade on plant stage transitions
+            Crossfade(
+                targetState = plantEmoji,
+                animationSpec = tween(durationMillis = 500),
+                label = "plantStageCrossfade"
+            ) { stageEmoji ->
+                Text(
+                    text = stageEmoji,
+                    fontSize = 34.sp,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = plantScale
+                        scaleY = plantScale
+                    }
+                )
+            }
+        }
+
+        // Animation 2: Floating ✨ emoji upward + fade out
+        AnimatedVisibility(
+            visible = showSparkle,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-6).dp),
+            enter = fadeIn(animationSpec = tween(durationMillis = 150)) +
+                slideInVertically(
+                    animationSpec = tween(durationMillis = 220),
+                    initialOffsetY = { it / 2 }
+                ),
+            exit = fadeOut(animationSpec = tween(durationMillis = 650)) +
+                slideOutVertically(
+                    animationSpec = tween(durationMillis = 650),
+                    targetOffsetY = { -it }
+                )
+        ) {
+            Text(
+                text = "✨",
+                fontSize = 22.sp
+            )
+        }
+    }
+}
+
